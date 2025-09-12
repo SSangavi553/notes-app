@@ -19,6 +19,24 @@ exports.register = async (req, res) => {
 };
 
 // Login
+// exports.login = async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     const user = await User.findOne({ email, password });
+
+//     if (user) {
+//       res.status(200).send("Successful login");
+//     } else {
+//       res.status(401).send("Invalid login credentials");
+//     }
+//   } catch (error) {
+//     res.status(500).send("Login error");
+//   }
+// };
+
+
+
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -26,7 +44,7 @@ exports.login = async (req, res) => {
     const user = await User.findOne({ email, password });
 
     if (user) {
-      res.status(200).send("Successful login");
+      res.status(200).json(user); // ✅ Send user object (with _id)
     } else {
       res.status(401).send("Invalid login credentials");
     }
@@ -34,6 +52,7 @@ exports.login = async (req, res) => {
     res.status(500).send("Login error");
   }
 };
+
 
 // Get Data by Name
 exports.getData = async (req, res) => {

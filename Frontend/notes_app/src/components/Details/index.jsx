@@ -15,7 +15,7 @@ const Details = () =>
                                 Simple and fast, with login and registration features to keep your data safe.
                             </p>
 
-                            <button><Link to="/">Register Here</Link></button>
+                            <button><Link to="/register">Register Here</Link></button>
             </div>
     )
 }

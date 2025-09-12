@@ -1,57 +1,102 @@
 import { useEffect, useState } from "react";
-import { Link } from 'react-router-dom';
-import { v4 as uuidv4 } from 'uuid';
-import NotesList from '../NotesList'
+import { Link, useNavigate } from 'react-router-dom';
+import axios from "axios";
+import NotesList from '../NotesList';
 import './index.css';
 
 const Notes = () => {
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [list, setList] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const changeTitle = (e) => setTitle(e.target.value);
-  const changeDesc = (e) => setDesc(e.target.value);
+  const userId = localStorage.getItem("userId");
 
-useEffect(() => {
-  console.log(list); 
-}, [list]);
-
-const handleDelete = (id) => {
-  setList(prev => prev.filter(item => item.id !== id))
-}
-
-const handleUpdate = (id, newTitle, newDesc) => {
-  setList(prev =>
-    prev.map(item =>
-      item.id === id ? { ...item, title: newTitle, desc: newDesc } : item
-    )
-  )
-}
-  const onSubmitForm = (e) => {
-    e.preventDefault();
-    if(title==="")
-        {
-            return alert("Enter The Title")
-        } 
-    if(desc ==="")
-    {
-        return alert('Enter The Description')
+  // Redirect to login if no user
+  useEffect(() => {
+    if (!userId) {
+      navigate("/");
     }
-    const newItem = {
-      id: uuidv4(),
-      title,
-      desc
-    };
-    setList(prev => [...prev, newItem]);
-    setTitle('');
-    setDesc('');
+  }, [navigate, userId]);
+
+  // Fetch notes from backend
+  const fetchNotes = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.get(`http://localhost:3000/notes/${userId}`);
+      setList(response.data);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to load notes");
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (userId) {
+      fetchNotes();
+    }
+  }, [userId]);
+
+  // Add Note
+  const onSubmitForm = async (e) => {
+    e.preventDefault();
+    if (!title || !desc) return alert("Please enter title & description");
+
+    try {
+      const response = await axios.post("http://localhost:3000/notes/create", {
+        userId,
+        title,
+        desc
+      });
+      setList((prev) => [...prev, response.data]);
+      setTitle('');
+      setDesc('');
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add note");
+    }
+  };
+
+  // Update Note
+  const handleUpdate = async (id, newTitle, newDesc) => {
+    try {
+      const response = await axios.put(`http://localhost:3000/notes/${id}`, {
+        title: newTitle,
+        desc: newDesc
+      });
+      setList((prev) =>
+        prev.map((item) => (item._id === id ? response.data : item))
+      );
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update note");
+    }
+  };
+
+  // Delete Note
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`http://localhost:3000/notes/${id}`);
+      setList((prev) => prev.filter((item) => item._id !== id));
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete note");
+    }
+  };
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem("userId");
+    navigate("/");
   };
 
   return (
     <div className="notes-container">
       <div className="notes-navbar">
         <h1 className="notes-heading">My Notes</h1>
-        <Link to="/login" className="notes-logout-btn">Logout</Link>
+        <button onClick={handleLogout} className="notes-logout-btn">Logout</button>
       </div>
 
       <form className="notes-form" onSubmit={onSubmitForm}>
@@ -59,31 +104,33 @@ const handleUpdate = (id, newTitle, newDesc) => {
           type="text"
           className="notes-input"
           placeholder="Enter The Title"
-          name="title"
           value={title}
-          onChange={changeTitle}
+          onChange={(e) => setTitle(e.target.value)}
         />
         <textarea
           rows='6'
           className="notes-textarea"
           placeholder="Description"
-          name='description'
           value={desc}
-          onChange={changeDesc}
+          onChange={(e) => setDesc(e.target.value)}
         ></textarea>
         <button type="submit" className="notes-add-btn">Add</button>
       </form>
-      <div>
-  {list.map(each => (
-    <NotesList
-      key={each.id}
-      details={each}
-      onDelete={handleDelete}
-      onUpdate={handleUpdate}
-    />
-  ))}
-</div>
 
+      {loading ? (
+        <p>Loading notes...</p>
+      ) : (
+        <div>
+          {list.map((note) => (
+            <NotesList
+              key={note._id}
+              details={note}
+              onDelete={handleDelete}
+              onUpdate={handleUpdate}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

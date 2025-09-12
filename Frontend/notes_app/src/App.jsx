@@ -1,20 +1,27 @@
-import {Routes, Route, BrowserRouter} from 'react-router-dom'
-import Registration from './components/Registration/index.jsx'
-import Login from './components/Login/index.jsx'
-import Notes from './components/Notes/index.jsx'
-import './App.css'
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Login from "./components/Login";
+import Notes from "./components/Notes";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Registration from './components/Registration/index'
 
 function App() {
-
   return (
-    <BrowserRouter>
+    <Router>
       <Routes>
-        <Route path='/' element={<Registration/>}/>
-        <Route path='/login' element={<Login/>}/>
-        <Route path='/res' element={<Notes/>}/>
+        <Route path="/" element={<Login />} />
+        <Route path="/register" element={<Registration />}/>
+        <Route
+          path="/notes"
+          element={
+            <ProtectedRoute>
+              <Notes />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-    </BrowserRouter>
-  )
+    </Router>
+  );
 }
 
-export default App
+export default App;
+

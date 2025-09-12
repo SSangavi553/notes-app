@@ -1,25 +1,19 @@
-import { useState } from 'react'
-import './index.css'
-
-const NotesList = (props) => {
-  const { details, onDelete, onUpdate } = props
-  const { id, title, desc } = details
-
-  const [isEditing, setIsEditing] = useState(false)
-  const [editTitle, setEditTitle] = useState(title)
-  const [editDesc, setEditDesc] = useState(desc)
+const NotesList = ({ details, onDelete, onUpdate }) => {
+  const { _id, title, desc } = details;
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState(title);
+  const [editDesc, setEditDesc] = useState(desc);
 
   const handleEdit = () => {
     if (isEditing) {
-      // Save the updated note
-      onUpdate(id, editTitle, editDesc)
+      onUpdate(_id, editTitle, editDesc);
     }
-    setIsEditing(!isEditing)
-  }
+    setIsEditing(!isEditing);
+  };
 
   const handleDelete = () => {
-    onDelete(id)
-  }
+    onDelete(_id);
+  };
 
   return (
     <div className="note-card">
@@ -46,7 +40,7 @@ const NotesList = (props) => {
         </button>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default NotesList

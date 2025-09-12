@@ -1,21 +1,27 @@
 const express = require('express');
-const cors = require('cors')
+const cors = require('cors');
+const dotenv = require('dotenv');
+const connectDb = require('./config/db');
+const authRoutes = require('./route/authRoutes');
+const noteRoutes = require('./route/noteRoutes'); // Notes routes
 
-const connectDb = require('./config/db')
+dotenv.config(); // Load environment variables
 
+const app = express();
 
-const authRoutes = require('./route/authRoutes')
+// Middleware
+app.use(cors()); // Allow frontend to access backend
+app.use(express.json()); // Parse JSON body
 
+// Connect MongoDB
+connectDb();
 
-const app  = express()
+// Routes
+app.use('/auth', authRoutes); // Auth (Register, Login, Update, Delete)
+app.use('/notes', noteRoutes); // Notes (Create, Get, Update, Delete)
 
-app.use(cors())
-app.use(express.json())
-
-
-
-connectDb()
-app.use('/auth', authRoutes)
-
-app.listen(3000, ()=> {
-    console.log("server is running at http://localhost:3000")})
+// Server start
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`✅ Server running at http://localhost:${PORT}`);
+});
